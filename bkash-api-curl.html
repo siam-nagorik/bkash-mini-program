@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medha × bKash Mini Program · bKash API with curl</title>
+<style>
+  :root {
+    --pink: #e2136e; --pink-dark: #b80f5a; --pink-soft: #fde7f1;
+    --indigo: #3f3ba0; --indigo-soft: #ecebfb;
+    --ink: #1d1d27; --muted: #5d5d6e; --line: #e4e4ec; --bg: #fafafc; --card: #ffffff;
+    --get: #0f8a5f; --post: #c25e00; --ok: #0f8a5f; --warn: #b7791f; --err: #c53030;
+    --mono: ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Helvetica Neue", "Noto Sans Bengali", "Kohinoor Bangla", sans-serif;
+         color: var(--ink); background: var(--bg); line-height: 1.55; font-size: 15px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px 60px; }
+  a { color: var(--pink-dark); }
+  code { font-family: var(--mono); font-size: .86em; background: #f1f1f6; padding: 1px 5px; border-radius: 4px; }
+
+  /* hero */
+  .hero { background: linear-gradient(135deg, var(--pink) 0%, #9b1b7d 55%, var(--indigo) 100%); color: #fff; padding: 46px 0 40px; }
+  .hero .wrap { padding-bottom: 0; display: grid; grid-template-columns: 1fr 260px; gap: 28px; align-items: center; }
+  .hero h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -.5px; }
+  .hero p { margin: 0 0 6px; opacity: .92; max-width: 620px; }
+  .chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); padding: 3px 10px; border-radius: 99px; font-size: 12.5px; }
+
+  /* sections */
+  section { margin-top: 44px; }
+  h2 { font-size: 23px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  h2 .num { background: var(--pink); color: #fff; width: 30px; height: 30px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 15px; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(20,20,40,.04); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  svg { max-width: 100%; height: auto; display: block; }
+
+  /* toc */
+  .toc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: -26px; }
+  .toc a { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-decoration: none; color: var(--ink);
+           box-shadow: 0 4px 14px rgba(30,20,60,.08); font-size: 14px; }
+  .toc a b { display: block; color: var(--pink); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+
+  /* basics */
+  .basic { display: flex; gap: 12px; align-items: flex-start; }
+  .basic .ico { flex: 0 0 38px; height: 38px; border-radius: 10px; background: var(--pink-soft); display: grid; place-items: center; }
+  .basic h4 { margin: 0 0 2px; font-size: 14.5px; }
+  .basic p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  /* endpoint */
+  .ep { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin: 18px 0; overflow: hidden; page-break-inside: avoid; }
+  .ep-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, #fff, #fbfbfe); flex-wrap: wrap; }
+  .m { font-family: var(--mono); font-weight: 700; font-size: 12px; padding: 4px 9px; border-radius: 6px; color: #fff; }
+  .m.get { background: var(--get); } .m.post { background: var(--post); }
+  .path { font-family: var(--mono); font-size: 15px; font-weight: 600; }
+  .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.auth { background: var(--indigo-soft); color: var(--indigo); border-color: #d6d4f6; }
+  .tag.open { background: #eafaf2; color: var(--get); border-color: #c9eedb; }
+  .tag.mock { background: #fff4e5; color: var(--post); border-color: #ffdcae; }
+  .tag.bk { background: var(--pink-soft); color: var(--pink-dark); border-color: #f8c6dc; }
+  .ep-body { padding: 16px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ep-body .full { grid-column: 1 / -1; }
+  .ep-desc { margin: 0; color: var(--muted); font-size: 14px; }
+  .lbl { font-size: 11px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  pre { margin: 0; background: #16161f; color: #e9e9f2; border-radius: 10px; padding: 12px 14px; font: 12.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  pre .k { color: #ff8fc2; } pre .s { color: #a7e3a1; } pre .c { color: #8b8ba3; }
+  .errs { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .errs td { border-top: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+  .errs tr:first-child td { border-top: 0; }
+  .st { font-family: var(--mono); font-weight: 700; font-size: 12px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+  .s2 { background: #e6f6ee; color: var(--ok); } .s4 { background: #fff1e0; color: var(--warn); } .s5 { background: #fde8e8; color: var(--err); }
+  .errs code { white-space: normal; }
+
+  /* tables */
+  table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  table.t th { background: #f6f5fb; text-align: left; padding: 9px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+  table.t td { padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+
+  .note { border-left: 4px solid var(--pink); background: var(--pink-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 14px; margin: 14px 0; }
+  .note.indigo { border-color: var(--indigo); background: var(--indigo-soft); }
+  footer { margin-top: 50px; color: var(--muted); font-size: 12.5px; text-align: center; }
+
+  @media (max-width: 760px) {
+    .hero .wrap, .grid2, .grid3, .ep-body, .toc { grid-template-columns: 1fr; }
+    .hero svg { display: none; }
+  }
+  @media print {
+    body { background: #fff; font-size: 12.5px; }
+    .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toc a { box-shadow: none; }
+    section { page-break-before: auto; }
+    h2 { page-break-after: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style><style>
+.doc h2 { margin-top: 40px; } .doc h3 { margin-top: 26px; font-size: 17px; }
+.doc pre { margin: 10px 0; } .doc pre code { background: none; color: inherit; padding: 0; font-size: 12.5px; }
+.doc blockquote { border-left: 4px solid var(--warn); background: #fff4e5; margin: 12px 0; padding: 8px 14px; border-radius: 0 10px 10px 0; }
+.doc blockquote p { margin: 0; }
+</style>
+</head><body>
+<header class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
+<h1>bKash Open API · testing with curl</h1>
+<p>Sign and send the 6 bKash APIs our backend uses, straight from a terminal. UAT only.</p>
+<p style="opacity:.8;font-size:13.5px">Updated 27 Dec 2026 · For backend developers · No keys or tokens on this page: everything is read from your local <code style="background:rgba(255,255,255,.18);color:#fff">.env</code></p>
+<div style="margin-top:12px"><a href="index.html" style="display:inline-block;margin-right:10px;background:#fff;color:#b80f5a;font-weight:700;font-size:15px;padding:8px 20px;border-radius:99px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">📘 API guide →</a><a href="full-flow.html" style="display:inline-block;margin-right:10px;background:#fff;color:#b80f5a;font-weight:700;font-size:15px;padding:8px 20px;border-radius:99px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">🔀 Full flow →</a></div>
+</div></div></header>
+<div class="wrap"><div class="card doc" style="margin-top:28px"><p>How to call, straight from a terminal, the 6 bKash APIs that our backend uses. For <strong>UAT</strong> only.</p>
+<p>Every request needs an RSA signature, so plain curl does not work. The <code>bk</code> function below signs the request, then sends it with curl. The real code is in <code>app/Services/BkashMp/HttpBkashMpGateway.php</code> and <code>BkashMpSignature.php</code>.</p>
+<p>For curl examples of our own endpoints (<code>/api/bkash-mp/...</code>), see <code>API_DOCUMENTATION.md</code>.</p>
+<table class="t">
+<thead>
+<tr>
+<th>#</th>
+<th>API</th>
+<th>Path</th>
+<th>Reply to fake values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Apply Token (login)</td>
+<td><code>/api/mini-program/v2/authorizations/applyToken</code></td>
+<td><code>INVALID_AUTHCODE</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Apply Token (refresh)</td>
+<td><code>/api/mini-program/v2/authorizations/applyToken</code></td>
+<td><code>EXPIRED_REFRESH_TOKEN</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Create Order</td>
+<td><code>/api/mini-program/v2/payments/pay</code></td>
+<td><code>INVALID_ACCESS_TOKEN</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Inquiry Payment</td>
+<td><code>/api/mini-program/v2/payments/inquiryPayment</code></td>
+<td><code>INVALID_ACCESS_TOKEN</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Subscription Status</td>
+<td><code>/api/mini-program/subscription/status</code></td>
+<td><code>SUBSCRIPTION_STATUS_NOT_FUND</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Subscription Payment List</td>
+<td><code>/api/mini-program/subscription/payments</code></td>
+<td><code>FAILED</code></td>
+</tr>
+</tbody>
+</table>
+<h2>1. Setup</h2>
+<p><strong>You need:</strong> <code>curl</code>, <code>openssl</code>, the <code>BKASH_MP_*</code> values in <code>.env</code>, and the private key in <code>storage/keys/</code>.</p>
+<p>Run this once per terminal (bash or zsh), from the repo root. The values come from <code>.env</code>, so there is nothing to fill in by hand.</p>
+<pre><code class="language-bash">envget() { grep -E &quot;^$1=&quot; .env | tail -1 | cut -d= -f2- | sed 's/ #.*//' | tr -d &quot;\&quot;' \r&quot;; }
+
+BASE=$(envget BKASH_MP_BASE_URL)
+APP_ID=$(envget BKASH_MP_APP_ID)
+AUTH_CLIENT_ID=$(envget BKASH_MP_AUTH_CLIENT_ID)
+CLIENT_ID=$(envget BKASH_MP_CLIENT_ID)
+KEY_VERSION=$(envget BKASH_MP_KEY_VERSION)
+KEY=$(envget BKASH_MP_PRIVATE_KEY_PATH)
+MERCHANT_ID=$(envget BKASH_MP_MERCHANT_ID)
+
+# usage: bk &lt;uri&gt; '&lt;one-line JSON body&gt;' [query]
+bk() {
+  local uri=&quot;$1&quot; body=&quot;$2&quot; query=&quot;${3:-}&quot; ts sig
+  ts=$(date +&quot;%Y-%m-%dT%H:%M:%S.000%z&quot; | sed -E 's/([+-][0-9]{2})([0-9]{2})$/\1:\2/')
+  sig=$(printf '%s' &quot;POST $uri $CLIENT_ID.$ts.$body&quot; \
+    | openssl dgst -sha256 -sign &quot;$KEY&quot; | openssl base64 -A | tr '+/' '-_')
+  curl -s -w '\n  HTTP %{http_code}\n' -X POST &quot;$BASE$uri$query&quot; \
+    -H 'Content-Type: application/json' -H 'Accept: application/json' \
+    -H &quot;Client-Id: $CLIENT_ID&quot; -H &quot;Request-Time: $ts&quot; \
+    -H &quot;Signature: algorithm=RSA256, keyVersion=$KEY_VERSION, signature=$sig&quot; \
+    --data-binary &quot;$body&quot;
+}
+</code></pre>
+<h3>Signature rules</h3>
+<ul>
+<li><strong>Signed text:</strong> <code>POST &lt;uri&gt; &lt;Client-Id&gt;.&lt;Request-Time&gt;.&lt;body&gt;</code>. There is one space between <code>&lt;uri&gt;</code> and <code>&lt;Client-Id&gt;</code>, not a newline.</li>
+<li><strong><code>&lt;uri&gt;</code> has no query string</strong>, and does not include the <code>/external-service</code> part of the base URL.</li>
+<li><strong>Encoding:</strong> base64url (<code>+</code> → <code>-</code>, <code>/</code> → <code>_</code>).</li>
+<li><strong>Body:</strong> send exactly the text that was signed. Changing even one space breaks the signature.</li>
+</ul>
+<h2>2. The APIs</h2>
+<p>The commands run as they are, with fake values, and create no data. To test the full flow, replace the fake values with real ones.</p>
+<h3>1. Apply Token (login)</h3>
+<p><code>AUTH_CODE</code> comes from <code>bkmp.getAuthCode()</code> in the bKash app.</p>
+<pre><code class="language-bash">AUTH_CODE=&quot;test-code&quot;
+bk /api/mini-program/v2/authorizations/applyToken \
+  &quot;{\&quot;appId\&quot;:\&quot;$APP_ID\&quot;,\&quot;authClientId\&quot;:\&quot;$AUTH_CLIENT_ID\&quot;,\&quot;grantType\&quot;:\&quot;AUTHORIZATION_CODE\&quot;,\&quot;authCode\&quot;:\&quot;$AUTH_CODE\&quot;}&quot;
+</code></pre>
+<h3>2. Apply Token (refresh)</h3>
+<p>The <code>refreshToken</code> field takes the current <strong>access token</strong>. APIs 3 and 4 also use <code>ACCESS_TOKEN</code>.</p>
+<pre><code class="language-bash">ACCESS_TOKEN=&quot;test-token&quot;
+bk /api/mini-program/v2/authorizations/applyToken \
+  &quot;{\&quot;appId\&quot;:\&quot;$APP_ID\&quot;,\&quot;authClientId\&quot;:\&quot;$AUTH_CLIENT_ID\&quot;,\&quot;grantType\&quot;:\&quot;REFRESH_TOKEN\&quot;,\&quot;refreshToken\&quot;:\&quot;$ACCESS_TOKEN\&quot;}&quot;
+</code></pre>
+<h3>3. Create Order</h3>
+<blockquote>
+<p>With a real <code>ACCESS_TOKEN</code>, this creates a real order in UAT.</p>
+</blockquote>
+<pre><code class="language-bash">REQ_ID=&quot;TEST-$(date +%s)&quot;
+NOW=$(date +&quot;%Y-%m-%dT%H:%M:%S%z&quot; | sed -E 's/([+-][0-9]{2})([0-9]{2})$/\1:\2/')
+bk /api/mini-program/v2/payments/pay \
+  &quot;{\&quot;appId\&quot;:\&quot;$APP_ID\&quot;,\&quot;productCode\&quot;:\&quot;AGREEMENT_PAYMENT\&quot;,\&quot;paymentRequestId\&quot;:\&quot;$REQ_ID\&quot;,\&quot;paymentAmount\&quot;:{\&quot;currency\&quot;:\&quot;BDT\&quot;,\&quot;value\&quot;:\&quot;20\&quot;},\&quot;order\&quot;:{\&quot;referenceOrderId\&quot;:\&quot;$REQ_ID\&quot;,\&quot;orderDescription\&quot;:\&quot;Test pack\&quot;,\&quot;orderAmount\&quot;:{\&quot;currency\&quot;:\&quot;BDT\&quot;,\&quot;value\&quot;:\&quot;20\&quot;},\&quot;orderCreateTime\&quot;:\&quot;$NOW\&quot;,\&quot;merchant\&quot;:{\&quot;referenceMerchantId\&quot;:\&quot;$MERCHANT_ID\&quot;,\&quot;merchantName\&quot;:\&quot;Medha\&quot;,\&quot;merchantDisplayName\&quot;:\&quot;Medha\&quot;,\&quot;merchantLogo\&quot;:\&quot;https://&lt;domain&gt;/images/medha_logo.png\&quot;},\&quot;buyer\&quot;:{\&quot;referenceBuyerId\&quot;:\&quot;1\&quot;,\&quot;buyerPhoneNo\&quot;:\&quot;01XXXXXXXXX\&quot;,\&quot;isFirstTime\&quot;:true}},\&quot;accessToken\&quot;:\&quot;$ACCESS_TOKEN\&quot;}&quot;
+</code></pre>
+<ul>
+<li>Replace <code>&lt;domain&gt;</code> and <code>01XXXXXXXXX</code> with your own values.</li>
+<li><code>value</code> is in whole taka (<code>"20"</code> = 20 taka).</li>
+<li>Our code also sends <code>salesCode</code>, <code>merchantMCC</code> and <code>paymentNotifyUrl</code> when they are configured. They are left out here, so bKash gets no payment callback URL for this order.</li>
+</ul>
+<h3>4. Inquiry Payment</h3>
+<p><code>appId</code> goes only in the query, not in the body.</p>
+<pre><code class="language-bash">PAYMENT_ID=&quot;test-payment&quot;
+bk /api/mini-program/v2/payments/inquiryPayment \
+  &quot;{\&quot;paymentId\&quot;:\&quot;$PAYMENT_ID\&quot;,\&quot;accessToken\&quot;:\&quot;$ACCESS_TOKEN\&quot;}&quot; &quot;?appId=$APP_ID&quot;
+</code></pre>
+<h3>5. Subscription Status</h3>
+<p><code>WALLET</code> is the user's bKash number. API 6 also uses <code>WALLET</code> and <code>SUBSCRIPTION_ID</code>.</p>
+<pre><code class="language-bash">WALLET=&quot;01XXXXXXXXX&quot;
+SUBSCRIPTION_ID=&quot;123&quot;
+bk /api/mini-program/subscription/status \
+  &quot;{\&quot;appId\&quot;:\&quot;$APP_ID\&quot;,\&quot;userWalletId\&quot;:\&quot;$WALLET\&quot;,\&quot;subscriptionId\&quot;:\&quot;$SUBSCRIPTION_ID\&quot;}&quot;
+</code></pre>
+<h3>6. Subscription Payment List</h3>
+<pre><code class="language-bash">bk /api/mini-program/subscription/payments \
+  &quot;{\&quot;appId\&quot;:\&quot;$APP_ID\&quot;,\&quot;userWalletId\&quot;:\&quot;$WALLET\&quot;,\&quot;subscriptionId\&quot;:\&quot;$SUBSCRIPTION_ID\&quot;,\&quot;page\&quot;:0,\&quot;size\&quot;:10}&quot;
+</code></pre>
+<h2>3. Reading the reply</h2>
+<p>Look at <code>result.resultStatus</code> and <code>result.resultCode</code> in the body, not the HTTP code. bKash usually returns HTTP 200 even for errors.</p>
+<table class="t">
+<thead>
+<tr>
+<th>Reply</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resultStatus: "S"</code></td>
+<td>Success</td>
+</tr>
+<tr>
+<td><code>SIGNATURE_VALIDATION_FAILED</code></td>
+<td>Wrong key, <code>KEY_VERSION</code> or <code>CLIENT_ID</code>, or the body changed after signing</td>
+</tr>
+<tr>
+<td><code>INVALID_AUTHCODE</code> (API 1)</td>
+<td>The signature is fine; the authCode is wrong, used or expired</td>
+</tr>
+<tr>
+<td><code>INVALID_ACCESS_TOKEN</code></td>
+<td>The access token is wrong. <strong>This does not prove the signature is right</strong> (see below)</td>
+</tr>
+<tr>
+<td>HTTP 500, <code>errorCode: 85427</code></td>
+<td><code>appId</code> was empty; run the setup again</td>
+</tr>
+</tbody>
+</table>
+<p><strong>To check the signature, run API 1.</strong> For Inquiry Payment, bKash checks the access token before the signature, so it returns <code>INVALID_ACCESS_TOKEN</code> even when the signature is wrong (<code>OPEN_API_V2_PLAN.md</code>, section 6).</p>
+<h2>4. Precautions</h2>
+<ul>
+<li>Never put the private key, <code>ACCESS_TOKEN</code> or tokens from real replies in chat, Slack or git.</li>
+<li>Before you run anything, check that <code>BKASH_MP_BASE_URL</code> in <code>.env</code> points to UAT: <code>echo "$BASE"</code>.</li>
+</ul></div>
+<footer>Medha × bKash Mini Program · bKash API with curl · text version: <code>BKASH_API_CURL.md</code></footer>
+</div></body></html>
